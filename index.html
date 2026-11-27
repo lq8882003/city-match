@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你属于哪座城市 | 性格城市匹配测试</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #FFF3E6 0%, #FDECEF 45%, #F3EFFF 100%);
+    min-height: 100vh; color: #2D2A26;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 28px 20px 48px; min-height: 100vh; }
+  .hidden { display: none !important; }
+
+  /* ---------- 通用 ---------- */
+  h1 { font-size: 30px; line-height: 1.3; letter-spacing: 1px; }
+  .sub { color: #8A8378; font-size: 14px; line-height: 1.7; margin-top: 10px; }
+  .btn {
+    display: block; width: 100%; padding: 15px 0; border: none; border-radius: 999px;
+    background: linear-gradient(90deg, #FF7A45, #FF4D6D); color: #fff;
+    font-size: 17px; font-weight: 700; letter-spacing: 2px; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 77, 109, .35); margin-top: 18px;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost {
+    background: #fff; color: #FF4D6D; box-shadow: none;
+    border: 1.5px solid #FFD6DE; margin-top: 12px;
+  }
+  .link { display: block; text-align: center; color: #8A8378; font-size: 13px; margin-top: 16px; cursor: pointer; text-decoration: underline; }
+  .pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: #FFF0E6; color: #E8590C; font-size: 12px; font-weight: 600; margin-bottom: 14px;
+  }
+
+  /* ---------- 门禁页 ---------- */
+  .gate-card {
+    background: #fff; border-radius: 24px; padding: 28px 22px; margin-top: 22px;
+    box-shadow: 0 12px 32px rgba(90, 60, 30, .10);
+  }
+  .gate-card label { font-size: 14px; font-weight: 600; color: #5C554B; }
+  .gate-card input {
+    width: 100%; margin-top: 10px; padding: 14px 16px; font-size: 17px; letter-spacing: 3px;
+    border: 1.5px solid #EDE6DA; border-radius: 14px; outline: none; text-align: center;
+  }
+  .gate-card input:focus { border-color: #FF7A45; }
+  .err { color: #E03131; font-size: 13px; margin-top: 10px; min-height: 18px; text-align: center; }
+  .hero-emoji { font-size: 52px; line-height: 1; margin-bottom: 8px; }
+  .city-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .city-chips span {
+    background: #fff; border: 1px solid #F0E7DA; border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; color: #6B6357;
+  }
+
+  /* ---------- 答题页 ---------- */
+  .progress { height: 8px; background: #F0E7DA; border-radius: 999px; overflow: hidden; margin: 18px 0 6px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #FF7A45, #FF4D6D); border-radius: 999px; transition: width .35s ease; }
+  .q-count { font-size: 13px; color: #8A8378; }
+  .q-title { font-size: 22px; line-height: 1.45; font-weight: 700; margin: 16px 0 20px; }
+  .opt {
+    background: #fff; border: 1.5px solid #F0E7DA; border-radius: 16px;
+    padding: 17px 18px; font-size: 16px; margin-bottom: 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; transition: all .15s ease;
+  }
+  .opt:active { transform: scale(.98); }
+  .opt .dot {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #D8CFC0; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #fff; font-weight: 700;
+  }
+  .opt.sel { border-color: #FF7A45; background: #FFF5EF; }
+  .opt.sel .dot { background: #FF7A45; border-color: #FF7A45; }
+  .back { color: #8A8378; font-size: 14px; cursor: pointer; margin-top: 6px; display: inline-block; }
+
+  /* ---------- 结果页 ---------- */
+  .result-hero {
+    background: linear-gradient(135deg, #FF7A45, #FF4D6D 60%, #B197FC);
+    border-radius: 24px; color: #fff; padding: 30px 22px 26px; text-align: center;
+    box-shadow: 0 16px 36px rgba(255, 77, 109, .30);
+  }
+  .result-hero .label { font-size: 14px; opacity: .9; letter-spacing: 4px; }
+  .result-hero .city { font-size: 46px; font-weight: 800; margin: 8px 0 2px; letter-spacing: 4px; }
+  .result-hero .pct { font-size: 20px; font-weight: 700; }
+  .result-hero .pct b { font-size: 40px; }
+  .result-hero .tagline { font-size: 14px; opacity: .92; margin-top: 12px; line-height: 1.7; }
+  .card {
+    background: #fff; border-radius: 20px; padding: 20px; margin-top: 16px;
+    box-shadow: 0 8px 24px rgba(90, 60, 30, .08);
+  }
+  .card h3 { font-size: 16px; margin-bottom: 12px; }
+  .reason { display: flex; gap: 10px; margin-bottom: 12px; font-size: 14.5px; line-height: 1.7; color: #4A443B; }
+  .reason:last-child { margin-bottom: 0; }
+  .reason .n {
+    flex: none; width: 22px; height: 22px; border-radius: 50%; background: #FFF0E6;
+    color: #E8590C; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .hl { font-size: 14.5px; color: #4A443B; line-height: 1.9; }
+  .hl b { color: #E8590C; }
+  .bar-row { margin-bottom: 14px; }
+  .bar-row .top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .bar-row .top b { color: #E8590C; }
+  .bar { height: 10px; background: #F5EEE3; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFB347, #FF4D6D); }
+  .foot { text-align: center; color: #A39A8B; font-size: 12px; margin-top: 22px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 门禁 / 首页 ============ -->
+  <section id="screen-gate">
+    <div class="hero-emoji">🏙️</div>
+    <h1>测测你属于<br>哪座城市</h1>
+    <p class="sub">8 道题，从生活节奏、职业、气候、文化出发，<br>在 12 座城市里找到和你最合拍的那一座。</p>
+    <div class="city-chips">
+      <span>上海</span><span>北京</span><span>深圳</span><span>杭州</span><span>成都</span><span>重庆</span>
+      <span>广州</span><span>苏州</span><span>厦门</span><span>大理</span><span>青岛</span><span>西安</span>
+    </div>
+    <div class="gate-card">
+      <label>输入访问码，开始测试</label>
+      <input id="code-input" type="text" placeholder="例如 CITY2026" autocomplete="off" maxlength="20">
+      <div class="err" id="code-err"></div>
+      <button class="btn" id="btn-start">开始测试 →</button>
+      <span class="link" id="link-demo">没有访问码？先免费体验 2 道题</span>
+      <span class="link" id="link-shop" style="text-decoration:none;color:#B7AFA0;">访问码在小红书购买后自动发放</span>
+    </div>
+    <p class="foot">本测试仅供娱乐参考 · 城市数据为 2026 年公开资料整理</p>
+  </section>
+
+  <!-- ============ 答题页 ============ -->
+  <section id="screen-quiz" class="hidden">
+    <span class="pill" id="quiz-mode-pill">性格城市匹配</span>
+    <div class="progress"><div id="progress-bar" style="width:0%"></div></div>
+    <div class="q-count" id="q-count"></div>
+    <h2 class="q-title" id="q-title"></h2>
+    <div id="q-options"></div>
+    <span class="back" id="btn-back">← 上一题</span>
+  </section>
+
+  <!-- ============ 结果页 ============ -->
+  <section id="screen-result" class="hidden">
+    <div class="result-hero">
+      <div class="label">你属于</div>
+      <div class="city" id="r-city"></div>
+      <div class="pct">匹配度 <b id="r-pct"></b>%</div>
+      <div class="tagline" id="r-tagline"></div>
+    </div>
+
+    <div class="card">
+      <h3>💡 为什么是你</h3>
+      <div id="r-reasons"></div>
+    </div>
+
+    <div class="card">
+      <h3>🏙️ 城市速写</h3>
+      <div class="hl" id="r-highlights"></div>
+    </div>
+
+    <div class="card">
+      <h3>📊 你的前三名</h3>
+      <div id="r-top3"></div>
+    </div>
+
+    <button class="btn" id="btn-copy">复制结果去分享</button>
+    <button class="btn ghost" id="btn-restart">再测一次</button>
+    <p class="foot">本测试仅供娱乐参考 · 换个心情、换座城市看看也挺好</p>
+  </section>
+
+</div>
+<script>
+/* ================= 配置：卖家改这里 ================= */
+const ACCESS_CODE = "CITY2026";   // 访问码：购买后通过小红书自动回复发给买家，定期可更换
+const SHOP_HINT   = "小红书搜索「城市匹配测试」";  // 门禁页提示文字（可改成你的店铺名）
+/* ===================================================== */
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------------- 题目（8 道） ---------------- */
+const QUESTIONS = [
+  { id: "pace", title: "你理想中的生活节奏是？", weight: 2, options: [
+    { text: "快节奏，越忙越充实", ideal: { pace: 9 } },
+    { text: "张弛有度，工作生活平衡", ideal: { pace: 5 } },
+    { text: "慢生活，越松弛越好", ideal: { pace: 2 } },
+  ]},
+  { id: "career", title: "你的职业方向 / 发展重心是？", weight: 3, options: [
+    { text: "互联网 / 科技", career: "tech" },
+    { text: "金融 / 商务", career: "finance" },
+    { text: "文化创意 / 设计", career: "creative" },
+    { text: "教育 / 医疗 / 体制内", career: "public" },
+    { text: "自由职业 / 远程工作", career: "freelance" },
+    { text: "传统行业 / 制造业", career: "traditional" },
+  ]},
+  { id: "climate", title: "你最喜欢哪种气候？", weight: 2, options: [
+    { text: "四季分明，冷热都能接受", ideal: { temp: 5, humid: 5 } },
+    { text: "温暖湿润，一年四季不太冷", ideal: { temp: 8, humid: 8 } },
+    { text: "干爽阳光多，晒晒太阳很舒服", ideal: { temp: 7, humid: 2, sun: 9 } },
+    { text: "凉爽一点，夏天别太热", ideal: { temp: 3, sun: 6 } },
+  ]},
+  { id: "culture", title: "哪种城市文化最吸引你？", weight: 2, options: [
+    { text: "现代都市，摩登繁华", ideal: { modern: 9 } },
+    { text: "历史底蕴，老城烟火气", ideal: { historic: 9 } },
+    { text: "文艺清新，咖啡馆和展览", ideal: { artistic: 9 } },
+    { text: "山水自然，户外徒步", ideal: { nature: 9 } },
+  ]},
+  { id: "cost", title: "对生活成本，你的态度是？", weight: 2, options: [
+    { text: "贵一点没关系，机会和体验更重要", ideal: { cost: 8 } },
+    { text: "适中就好，性价比最重要", ideal: { cost: 5 } },
+    { text: "越低越好，攒钱第一", ideal: { cost: 2 } },
+  ]},
+  { id: "food", title: "你的胃，最认哪种口味？", weight: 1, options: [
+    { text: "无辣不欢", ideal: { spicy: 9 } },
+    { text: "清淡本帮，讲究原味", ideal: { spicy: 2 } },
+    { text: "什么都吃，越丰富越好", ideal: { foodDiv: 9 } },
+  ]},
+  { id: "transport", title: "出行，你最看重什么？", weight: 1, options: [
+    { text: "地铁发达，出门不用想", ideal: { metro: 9 } },
+    { text: "开车方便，路宽车位多", ideal: { drive: 8 } },
+    { text: "骑行步行，小城慢行", ideal: { pace: 3, nature: 6 } },
+  ]},
+  { id: "social", title: "下了班，你更喜欢？", weight: 1, options: [
+    { text: "夜生活丰富，越热闹越好", ideal: { nightlife: 9 } },
+    { text: "安静一点，回家好好休息", ideal: { nightlife: 2 } },
+    { text: "社群活动多，爱交朋友", ideal: { nightlife: 6, artistic: 7 } },
+  ]},
+];
+const CAREER_LABEL = { tech: "互联网 / 科技", finance: "金融 / 商务", creative: "文化创意", public: "教育 / 医疗 / 体制内", freelance: "自由职业", traditional: "传统行业" };
+</script>
+<script>
+/* ---------------- 预设城市数据（12 座，0-10 分） ----------------
+   pace 节奏(0慢-10快) cost 成本(0低-10高) temp 气温(0冷-10热) humid 湿度(0干-10湿)
+   sun 日照 metro 地铁 drive 开车 modern 现代 historic 历史 artistic 文艺 nature 自然
+   spicy 辣度 foodDiv 饮食丰富度 nightlife 夜生活 career 各行业机会 */
+const CITIES = [
+  { name: "上海", pace: 9, cost: 9, temp: 6, humid: 7, sun: 5, metro: 10, drive: 4, modern: 10, historic: 6, artistic: 8, nature: 3, spicy: 4, foodDiv: 10, nightlife: 9,
+    career: { tech: 8, finance: 10, creative: 9, public: 7, freelance: 8, traditional: 6 },
+    tagline: "摩登与烟火并存，机会多、选择多，适合想往上走的人。",
+    highlights: ["<b>职业天花板高</b>：金融、互联网、文创、外企总部扎堆", "<b>地铁全国第一</b>：出门基本不用看攻略", "<b>吃遍全球</b>：从本帮菜到各国料理都有"] },
+  { name: "北京", pace: 8, cost: 9, temp: 5, humid: 3, sun: 7, metro: 9, drive: 5, modern: 8, historic: 10, artistic: 8, nature: 4, spicy: 5, foodDiv: 9, nightlife: 8,
+    career: { tech: 9, finance: 8, creative: 8, public: 10, freelance: 7, traditional: 6 },
+    tagline: "一半胡同烟火，一半大厂与部委，格局和机会都够大。",
+    highlights: ["<b>历史感拉满</b>：故宫、胡同、老城墙都在生活里", "<b>互联网大厂集中</b>：中关村、西二旗机会多", "<b>体制内机会最多</b>：部委、央企、国企总部云集"] },
+  { name: "深圳", pace: 10, cost: 8, temp: 8, humid: 8, sun: 7, metro: 9, drive: 6, modern: 10, historic: 2, artistic: 6, nature: 4, spicy: 5, foodDiv: 8, nightlife: 8,
+    career: { tech: 10, finance: 8, creative: 7, public: 6, freelance: 8, traditional: 7 },
+    tagline: "全国节奏最快的城市，年轻、拼、机会多，来了就是深圳人。",
+    highlights: ["<b>科技浓度最高</b>：大厂、硬件、创业氛围全国顶尖", "<b>年轻人友好</b>：平均年龄轻，落户政策友好", "<b>冬天不冷</b>：一年四季短袖都能穿"] },
+  { name: "广州", pace: 7, cost: 7, temp: 9, humid: 9, sun: 7, metro: 9, drive: 6, modern: 7, historic: 7, artistic: 5, nature: 3, spicy: 4, foodDiv: 10, nightlife: 8,
+    career: { tech: 7, finance: 7, creative: 6, public: 7, freelance: 7, traditional: 8 },
+    tagline: "务实又包容的老广味道，早茶、骑楼、珠江夜色，日子过得实在。",
+    highlights: ["<b>吃货天堂</b>：早茶、粤菜、宵夜大排档", "<b>性价比高</b>：一线城市里生活成本最低", "<b>气候温暖</b>：冬天基本不用穿羽绒服"] },
+  { name: "杭州", pace: 7, cost: 8, temp: 6, humid: 7, sun: 5, metro: 8, drive: 6, modern: 8, historic: 8, artistic: 8, nature: 7, spicy: 4, foodDiv: 8, nightlife: 7,
+    career: { tech: 9, finance: 7, creative: 8, public: 7, freelance: 9, traditional: 6 },
+    tagline: "上有天堂，下有苏杭——互联网大厂和西湖烟雨可以兼得。",
+    highlights: ["<b>电商之都</b>：阿里系生态，互联网机会多", "<b>颜值在线</b>：西湖、龙井、青山绿水", "<b>自由职业友好</b>：咖啡馆多，远程工作氛围好"] },
+  { name: "成都", pace: 4, cost: 6, temp: 6, humid: 7, sun: 3, metro: 8, drive: 7, modern: 6, historic: 7, artistic: 7, nature: 6, spicy: 10, foodDiv: 9, nightlife: 9,
+    career: { tech: 7, finance: 5, creative: 7, public: 7, freelance: 8, traditional: 6 },
+    tagline: "巴适得很。火锅、茶馆、慢生活，幸福感全国数一数二。",
+    highlights: ["<b>生活节奏最舒服</b>：工作生活平衡的天花板", "<b>美食之都</b>：火锅、串串、川菜天天不重样", "<b>幸福感高</b>：房价友好，夜生活丰富"] },
+  { name: "重庆", pace: 6, cost: 5, temp: 8, humid: 8, sun: 3, metro: 8, drive: 5, modern: 6, historic: 6, artistic: 6, nature: 6, spicy: 10, foodDiv: 9, nightlife: 9,
+    career: { tech: 6, finance: 5, creative: 6, public: 6, freelance: 7, traditional: 7 },
+    tagline: "8D 魔幻山城，火锅配江景，辣得过瘾、活得痛快。",
+    highlights: ["<b>火锅之都</b>：麻辣江湖的中心", "<b>房价友好</b>：新一线里生活成本最低之一", "<b>夜景顶级</b>：洪崖洞、长江索道、两江夜游"] },
+  { name: "苏州", pace: 5, cost: 7, temp: 6, humid: 7, sun: 5, metro: 7, drive: 7, modern: 6, historic: 9, artistic: 8, nature: 6, spicy: 3, foodDiv: 8, nightlife: 5,
+    career: { tech: 7, finance: 5, creative: 7, public: 7, freelance: 8, traditional: 7 },
+    tagline: "小桥流水、园林评弹，江南的温柔都藏在这里。",
+    highlights: ["<b>江南水乡</b>：园林、古镇、评弹，文化底蕴深", "<b>制造业强</b>：生物医药、纳米产业机会多", "<b>离上海近</b>：高铁 20 多分钟进上海"] },
+  { name: "厦门", pace: 4, cost: 7, temp: 8, humid: 8, sun: 8, metro: 6, drive: 7, modern: 6, historic: 5, artistic: 9, nature: 8, spicy: 3, foodDiv: 8, nightlife: 6,
+    career: { tech: 6, finance: 5, creative: 8, public: 6, freelance: 9, traditional: 4 },
+    tagline: "面朝大海、春暖花开，文艺青年的精神故乡。",
+    highlights: ["<b>海岛生活</b>：鼓浪屿、环岛路，推窗见海", "<b>文艺氛围浓</b>：咖啡馆、手作、展览多", "<b>自由职业天堂</b>：气候好、节奏慢、灵感多"] },
+  { name: "大理", pace: 2, cost: 4, temp: 6, humid: 5, sun: 9, metro: 1, drive: 8, modern: 2, historic: 7, artistic: 9, nature: 10, spicy: 4, foodDiv: 6, nightlife: 4,
+    career: { tech: 3, finance: 2, creative: 8, public: 4, freelance: 10, traditional: 3 },
+    tagline: "风花雪月、苍山洱海，适合想停下来好好生活的人。",
+    highlights: ["<b>自然拉满</b>：苍山、洱海、蓝天白云", "<b>生活成本低</b>：租房便宜，日子松弛", "<b>数字游民聚集地</b>：远程工作、民宿创业氛围浓"] },
+  { name: "青岛", pace: 5, cost: 6, temp: 5, humid: 6, sun: 7, metro: 7, drive: 7, modern: 6, historic: 6, artistic: 6, nature: 8, spicy: 3, foodDiv: 7, nightlife: 6,
+    career: { tech: 6, finance: 5, creative: 6, public: 6, freelance: 7, traditional: 6 },
+    tagline: "红瓦绿树、碧海蓝天，啤酒配蛤蜊，日子有滋有味。",
+    highlights: ["<b>海滨城市</b>：栈桥、八大关、崂山都在家门口", "<b>夏天凉快</b>：避暑胜地，不用开空调", "<b>啤酒文化</b>：哈啤酒、吃蛤蜊是日常"] },
+  { name: "西安", pace: 6, cost: 5, temp: 5, humid: 3, sun: 7, metro: 8, drive: 6, modern: 6, historic: 10, artistic: 6, nature: 5, spicy: 6, foodDiv: 8, nightlife: 7,
+    career: { tech: 7, finance: 5, creative: 6, public: 8, freelance: 6, traditional: 7 },
+    tagline: "十三朝古都，城墙、兵马俑、肉夹馍，历史是生活的一部分。",
+    highlights: ["<b>历史最厚</b>：十三朝古都，文物遍地", "<b>美食多</b>：肉夹馍、凉皮、羊肉泡馍", "<b>高校多</b>：科研、教育资源丰富，房价友好"] },
+];
+
+/* ---------------- 理由文案 ---------------- */
+function reasonFor(dim, cityVal, idealVal, cityName) {
+  const diff = Math.abs(cityVal - idealVal);
+  if (diff > 4) return null; // 差距太大不算优点
+  switch (dim) {
+    case "pace":
+      if (idealVal >= 8) return "节奏合拍：" + cityName + "的快节奏，和你“越忙越充实”的劲儿很搭。";
+      if (idealVal <= 3) return "节奏合拍：" + cityName + "的慢生活，正对你想要的松弛感。";
+      return "节奏合拍：" + cityName + "张弛有度，工作和生活能兼顾。";
+    case "cost":
+      if (idealVal <= 3) return "钱包友好：" + cityName + "生活成本低，攒钱没那么大压力。";
+      if (idealVal >= 7) return "性价比对味：你更看重机会和体验，" + cityName + "贵得有道理。";
+      return "性价比对味：" + cityName + "的生活成本在你的舒适区里。";
+    case "temp": case "humid": case "sun":
+      return "气候对味：" + cityName + "的天气，和你的偏好很接近。";
+    case "metro": return "出行方便：" + cityName + "地铁发达，出门不用愁。";
+    case "drive": return "出行方便：" + cityName + "开车路宽、车位相对好找。";
+    case "modern": return "氛围对味：" + cityName + "的摩登繁华，正是你喜欢的都市感。";
+    case "historic": return "氛围对味：" + cityName + "的老城烟火气和历史底蕴，正合你的胃口。";
+    case "artistic": return "氛围对味：" + cityName + "的文艺气息，咖啡馆、展览、手作店都不少。";
+    case "nature": return "氛围对味：" + cityName + "的山水自然，出门就能亲近户外。";
+    case "spicy":
+      if (idealVal >= 8) return "胃口合拍：" + cityName + "的辣味江湖，能满足你无辣不欢的胃。";
+      return "胃口合拍：" + cityName + "口味清淡本味，正合你的饮食习惯。";
+    case "foodDiv": return "胃口合拍：" + cityName + "从街边小吃到各国料理，想吃什么都有。";
+    case "nightlife":
+      if (idealVal >= 8) return "夜生活合拍：" + cityName + "入夜之后一样热闹。";
+      if (idealVal <= 3) return "夜生活合拍：" + cityName + "夜里安静，适合回家好好休息。";
+      return "社交合拍：" + cityName + "的社群和活动不少，交朋友不难。";
+    default: return null;
+  }
+}
+
+/* ---------------- 状态与流程 ---------------- */
+let answers = [];        // 每题选中的 option 下标
+let qIndex = 0;
+let demoMode = false;    // 免费体验：只答前 2 题
+let careerChoice = null;
+
+function show(id) {
+  ["screen-gate", "screen-quiz", "screen-result"].forEach(s => $(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function isUnlocked() {
+  return localStorage.getItem("citymatch_unlocked") === "1";
+}
+function unlock() {
+  localStorage.setItem("citymatch_unlocked", "1");
+}
+function tryCode(code) {
+  if ((code || "").trim().toUpperCase() === ACCESS_CODE.toUpperCase()) {
+    unlock();
+    $("code-err").textContent = "";
+    startQuiz(false);
+    return true;
+  }
+  $("code-err").textContent = "访问码不对，请检查后重新输入";
+  return false;
+}
+function startQuiz(demo) {
+  demoMode = demo;
+  answers = [];
+  qIndex = 0;
+  careerChoice = null;
+  $("quiz-mode-pill").textContent = demo ? "免费体验 · 前 2 题" : "性格城市匹配";
+  show("screen-quiz");
+  renderQ();
+}
+function renderQ() {
+  const q = QUESTIONS[qIndex];
+  $("progress-bar").style.width = (qIndex / QUESTIONS.length * 100) + "%";
+  $("q-count").textContent = "第 " + (qIndex + 1) + " / " + QUESTIONS.length + " 题";
+  $("q-title").textContent = q.title;
+  const box = $("q-options");
+  box.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const d = document.createElement("div");
+    d.className = "opt" + (answers[qIndex] === i ? " sel" : "");
+    d.innerHTML = '<span class="dot">' + String.fromCharCode(65 + i) + '</span><span>' + opt.text + '</span>';
+    d.onclick = () => { answers[qIndex] = i; pickOption(); };
+    box.appendChild(d);
+  });
+  $("btn-back").style.visibility = qIndex === 0 ? "hidden" : "visible";
+}
+function pickOption() {
+  // 体验模式：答完第 2 题后回到门禁，要求输入访问码
+  if (demoMode && qIndex === 1) {
+    setTimeout(() => {
+      show("screen-gate");
+      $("code-err").textContent = "体验结束啦，输入访问码查看完整测试与结果";
+      $("code-input").focus();
+    }, 350);
+    return;
+  }
+  if (qIndex < QUESTIONS.length - 1) {
+    qIndex++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+/* ---------------- 计分 ---------------- */
+function computeScores() {
+  let maxScore = 0;
+  const scored = CITIES.map(city => {
+    let score = 0;
+    QUESTIONS.forEach((q, qi) => {
+      const opt = q.options[answers[qi]];
+      if (!opt) return;
+      if (opt.career) {
+        const v = city.career[opt.career] || 0;
+        score += q.weight * v;
+        maxScore += 0; // 职业题满分单独算
+        if (city === CITIES[0]) careerChoice = opt.career;
+      } else {
+        const dims = Object.keys(opt.ideal);
+        dims.forEach(d => {
+          score += q.weight * (10 - Math.abs(city[d] - opt.ideal[d]));
+        });
+      }
+    });
+    return { city, score };
+  });
+  // 满分 = 各题满分之和（职业题满分 10×权重，其余按所选 ideal 的维度数）
+  let full = 0;
+  QUESTIONS.forEach((q, qi) => {
+    const opt = q.options[answers[qi]];
+    if (!opt) return;
+    if (opt.career) full += q.weight * 10;
+    else full += q.weight * 10 * Object.keys(opt.ideal).length;
+  });
+  scored.forEach(s => { s.pct = Math.max(52, Math.min(98, Math.round(s.score / full * 100))); });
+  scored.sort((a, b) => b.pct - a.pct || b.score - a.score);
+  return scored;
+}
+function topReasons(top, ranked) {
+  const city = top.city;
+  const out = [];
+  const seen = new Set();
+  QUESTIONS.forEach((q, qi) => {
+    const opt = q.options[answers[qi]];
+    if (!opt) return;
+    if (opt.career) {
+      const v = city.career[opt.career] || 0;
+      if (v >= 7 && !seen.has("career")) {
+        seen.add("career");
+        out.push({ s: v, t: "职业土壤：" + city.name + "的" + CAREER_LABEL[opt.career] + "机会多，你的发展有土壤。" });
+      }
+      return;
+    }
+    Object.keys(opt.ideal).forEach(d => {
+      const key = d === "temp" || d === "humid" || d === "sun" ? "climate" : d;
+      if (seen.has(key)) return;
+      const r = reasonFor(d, city[d], opt.ideal[d], city.name);
+      if (r) { seen.add(key); out.push({ s: 10 - Math.abs(city[d] - opt.ideal[d]), t: r }); }
+    });
+  });
+  out.sort((a, b) => b.s - a.s);
+  return out.slice(0, 3).map(x => x.t);
+}
+
+/* ---------------- 结果页 ---------------- */
+function showResult() {
+  const ranked = computeScores();
+  const top = ranked[0];
+  $("r-city").textContent = top.city.name;
+  $("r-pct").textContent = top.pct;
+  $("r-tagline").textContent = top.city.tagline;
+  $("r-reasons").innerHTML = topReasons(top, ranked)
+    .map((t, i) => '<div class="reason"><span class="n">' + (i + 1) + '</span><span>' + t + '</span></div>').join("");
+  $("r-highlights").innerHTML = top.city.highlights.map(h => "· " + h).join("<br>");
+  $("r-top3").innerHTML = ranked.slice(0, 3).map((r, i) =>
+    '<div class="bar-row"><div class="top"><span>' + (i + 1) + ". " + r.city.name + '</span><b>' + r.pct + '%</b></div>' +
+    '<div class="bar"><div style="width:' + r.pct + '%"></div></div></div>').join("");
+  show("screen-result");
+}
+
+/* ---------------- 事件绑定 ---------------- */
+$("btn-start").onclick = () => tryCode($("code-input").value);
+$("code-input").addEventListener("keydown", e => { if (e.key === "Enter") tryCode(e.target.value); });
+$("link-demo").onclick = () => startQuiz(true);
+$("link-shop").textContent = "访问码在小红书购买后自动发放 · " + SHOP_HINT;
+$("btn-back").onclick = () => { if (qIndex > 0) { qIndex--; renderQ(); } };
+$("btn-restart").onclick = () => startQuiz(false);
+$("btn-copy").onclick = () => {
+  const ranked = computeScores();
+  const top = ranked[0];
+  const text = "我测出属于" + top.city.name + "，匹配度 " + top.pct + "%！" + top.city.tagline +
+    " 第二名：" + ranked[1].city.name + "（" + ranked[1].pct + "%），第三名：" + ranked[2].city.name + "（" + ranked[2].pct + "%）。你也来测测你属于哪座城市吧！";
+  const done = () => { $("btn-copy").textContent = "已复制，去发给朋友吧 ✓"; setTimeout(() => $("btn-copy").textContent = "复制结果去分享", 2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+};
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { /* 忽略 */ }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- 入口：URL 带 ?code= 可直接解锁 ---------------- */
+(function init() {
+  const params = new URLSearchParams(location.search);
+  const c = params.get("code");
+  if (c && c.toUpperCase() === ACCESS_CODE.toUpperCase()) { unlock(); startQuiz(false); return; }
+  if (isUnlocked()) { startQuiz(false); return; }
+  show("screen-gate");
+})();
+</script>
+</body>
+</html>
+
